@@ -1,0 +1,15 @@
+{
+  "name": "ai-avatar",
+  "version": "1.0.0",
+  "description": "A browser-based AI avatar you can talk to — voice + text, powered by OpenAI.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "openai": "^4.77.0"
+  }
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aria — your AI avatar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <h1>Aria</h1>
+        <span id="status" class="status">Tap the mic and say hello</span>
+      </header>
+
+      <section class="stage">
+        <!-- The animated 2D face is drawn here by avatar.js -->
+        <div id="avatar" class="avatar" data-state="idle">
+          <svg viewBox="0 0 200 200" class="face" aria-hidden="true">
+            <defs>
+              <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7a4a28" />
+                <stop offset="1" stop-color="#4d2c16" />
+              </linearGradient>
+              <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f8dcc6" />
+                <stop offset="1" stop-color="#eec0a2" />
+              </linearGradient>
+            </defs>
+
+            <!-- state aura -->
+            <circle class="ring" cx="100" cy="104" r="92" />
+
+            <!-- hair (behind) -->
+            <path
+              class="hair-back"
+              d="M48 112 C36 68 62 30 100 30 C138 30 164 68 152 112 C150 142 146 162 146 162 L146 98 C146 98 150 62 122 54 L78 54 C50 62 54 98 54 98 L54 162 C54 162 50 142 48 112 Z"
+            />
+
+            <!-- neck + shoulders -->
+            <path class="neck" d="M86 150 h28 v16 q-14 8 -28 0 Z" />
+
+            <!-- face -->
+            <ellipse class="head" cx="100" cy="106" rx="50" ry="58" />
+
+            <!-- ears + earrings -->
+            <ellipse class="ear" cx="51" cy="112" rx="7" ry="11" />
+            <ellipse class="ear" cx="149" cy="112" rx="7" ry="11" />
+            <circle class="earring" cx="51" cy="127" r="3" />
+            <circle class="earring" cx="149" cy="127" r="3" />
+
+            <!-- blush -->
+            <ellipse class="blush" cx="73" cy="120" rx="10" ry="6" />
+            <ellipse class="blush" cx="127" cy="120" rx="10" ry="6" />
+
+            <!-- eyebrows -->
+            <path class="brow brow-left" d="M64 84 Q78 77 92 83" />
+            <path class="brow brow-right" d="M108 83 Q122 77 136 84" />
+
+            <!-- eyes -->
+            <g class="eyes">
+              <g class="eye">
+                <ellipse class="sclera" cx="79" cy="98" rx="12" ry="9" />
+                <circle class="iris" cx="80" cy="98" r="6" />
+                <circle class="pupil" cx="80" cy="98" r="3" />
+                <circle class="glint" cx="78" cy="96" r="1.7" />
+                <path class="lash" d="M66 92 Q79 83 92 91" />
+                <path class="lash lash-tip" d="M66 92 Q63 89 62 90" />
+              </g>
+              <g class="eye">
+                <ellipse class="sclera" cx="121" cy="98" rx="12" ry="9" />
+                <circle class="iris" cx="120" cy="98" r="6" />
+                <circle class="pupil" cx="120" cy="98" r="3" />
+                <circle class="glint" cx="118" cy="96" r="1.7" />
+                <path class="lash" d="M108 91 Q121 83 134 92" />
+                <path class="lash lash-tip" d="M134 92 Q137 89 138 90" />
+              </g>
+            </g>
+
+            <!-- nose -->
+            <path class="nose" d="M100 104 Q95 116 92 119 Q98 123 104 119" />
+
+            <!-- mouth: lips + inner; opening driven by avatar.js via .mouth-open -->
+            <g class="mouth-group">
+              <path
+                class="mouth-inner"
+                d="M85 134 Q100 139 115 134 Q100 150 85 134 Z"
+              />
+              <path
+                class="lip-top"
+                d="M85 134 Q92 127 100 131 Q108 127 115 134 Q108 137 100 136 Q92 137 85 134 Z"
+              />
+              <path
+                class="lip-bottom"
+                d="M85 134 Q100 137 115 134 Q109 147 100 148 Q91 147 85 134 Z"
+              />
+            </g>
+
+            <!-- hair (front bangs framing the face) -->
+            <path
+              class="hair-front"
+              d="M51 100 C49 60 70 40 100 40 C130 40 151 60 149 100 C149 86 139 66 119 62 Q112 80 100 78 Q88 80 81 62 C61 66 51 86 51 100 Z"
+            />
+          </svg>
+        </div>
+      </section>
+
+      <section id="transcript" class="transcript" aria-live="polite"></section>
+
+      <div id="notice" class="notice hidden"></div>
+
+      <footer class="controls">
+        <button id="micBtn" class="mic" title="Click to talk" aria-label="Talk">
+          <svg viewBox="0 0 24 24" class="mic-icon" aria-hidden="true">
+            <path
+              d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"
+            />
+          </svg>
+        </button>
+
+        <form id="textForm" class="text-form">
+          <input
+            id="textInput"
+            class="text-input"
+            type="text"
+            autocomplete="off"
+            placeholder="…or type a message and press Enter"
+          />
+          <button type="submit" class="send" aria-label="Send">Send</button>
+        </form>
+
+        <button id="stopBtn" class="stop" title="Stop speaking" aria-label="Stop speaking">
+          Stop
+        </button>
+      </footer>
+    </main>
+
+    <script src="avatar.js"></script>
+    <script src="speech.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
